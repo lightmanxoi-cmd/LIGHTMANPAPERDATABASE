@@ -1,0 +1,34 @@
+# ── Database ──────────────────────────────────────────────
+papers.db
+papers.db-shm
+papers.db-wal
+
+# ── Python ────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+
+# ── Logs & Locks ──────────────────────────────────────────
+logs/
+*.lock
+
+# ── IDE ───────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── Large / External Assets ───────────────────────────────
+Volcengine Copy/
+Volcengine Copy.zip
+teat1-style/
+几何符号化LOGO设计方案 (9).png
+几何符号化LOGO设计方案 (9)(1).png
+
+# ── Exported CSV ──────────────────────────────────────────
+A级_高度相关_补充.csv
+A级_高度相关.csv
+B级_中度相关_补充.csv
+B级_中度相关.csv
+C级_一般相关_补充.csv
+C级_一般相关.csv

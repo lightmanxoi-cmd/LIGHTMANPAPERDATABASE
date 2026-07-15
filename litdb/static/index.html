@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LitDB — 文献数据库</title>
+<link rel="icon" type="image/png" href="logo.png">
+<style>
+/* ============================================================
+   LIGHTMAN 品牌设计系统 — 深青/霓虹青 + 暖光点缀
+   Primary: #0D7A8F (深青)  |  Neon: #00D4E6  |  Light Theme
+   Fonts: PingFang SC / Microsoft YaHei / Helvetica Neue
+   ============================================================ */
+
+/* ── Design Tokens ────────────────────────────────────────── */
+:root {
+  /* Primary — 深青 (logo 右侧立体元素主色) */
+  --primary-1: #F0F8F9;  --primary-2: #DFF2F5;  --primary-3: #8CD4DD;
+  --primary-4: #4DBFCC;  --primary-5: #1A9DB0;  --primary-6: #0D7A8F;
+  --primary-7: #0A5C6B;  --primary-8: #07424D;
+
+  /* Brand Neon — logo 霓虹轮廓光 */
+  --brand-neon: #00D4E6;
+  --brand-neon-glow: #4DFFF6;
+  --brand-warm: #FFF8E7;
+
+  /* Success */
+  --success-1: #EEF9F1;  --success-2: #E1F6E6;  --success-3: #7CCD94;
+  --success-4: #5CAE77;  --success-5: #309256;  --success-6: #2A814B;
+  --success-7: #237040;  --success-8: #1C5E35;
+
+  /* Warning */
+  --warning-1: #FEF8EB;  --warning-2: #FFF3DC;  --warning-3: #F9C76D;
+  --warning-4: #F0A50F;  --warning-5: #D08D06;  --warning-6: #BD7E00;
+  --warning-7: #996600;  --warning-8: #7A5200;
+
+  /* Danger */
+  --danger-1: #FDF5F5;  --danger-2: #FFECEC;  --danger-3: #FFA3A0;
+  --danger-4: #FF706D;  --danger-5: #EE3F38;  --danger-6: #D7312A;
+  --danger-7: #BD2923;  --danger-8: #9F211C;
+
+  /* Grey */
+  --grey-1: #F6F8FA;  --grey-2: #F6F6F6;  --grey-3: #ECEDED;
+  --grey-4: #A0A2A7;  --grey-5: #676B72;  --grey-6: #41464F;
+  --grey-7: #343840;  --grey-8: #2B303A;
+
+  /* Semantic */
+  --color-primary: var(--primary-6);
+  --color-primary-hover: var(--primary-5);
+  --color-primary-click: var(--primary-7);
+  --color-primary-disabled: var(--primary-3);
+  --color-primary-bg: var(--primary-1);
+  --color-primary-tag-bg: var(--primary-2);
+  --color-danger: var(--danger-6);
+  --color-danger-hover: var(--danger-5);
+  --color-danger-bg: var(--danger-1);
+  --color-success: var(--success-6);
+  --color-success-bg: var(--success-1);
+  --color-warning: var(--warning-6);
+  --color-warning-bg: var(--warning-1);
+
+  /* Text */
+  --color-text-1: #0C0D0E;
+  --color-text-2: #42464E;
+  --color-text-3: #737A87;
+  --color-text-4: #C7CCD6;
+  --color-white: #FFFFFF;
+
+  /* Background */
+  --color-bg-1: #FFFFFF;
+  --color-bg-2: #FCFDFE;
+  --color-bg-3: #FAFBFC;
+  --color-bg-4: #F6F8FA;
+  --color-bg-5: #F1F3F5;
+  --color-bg-page: var(--color-bg-4);
+  --color-bg-card: var(--color-bg-1);
+  --color-bg-hover: var(--color-bg-5);
+  --color-bg-active: var(--color-bg-5);
+
+  /* Border */
+  --color-border-2: #EAEDF1;
+  --color-border-3: #DDE2E9;
+  --color-border: var(--color-border-3);
+  --color-border-light: var(--color-border-2);
+
+  /* ── Convenience aliases ── */
+  --bg: var(--color-bg-page);
+  --surface: var(--color-bg-1);
+  --surface-dim: var(--color-bg-2);
+  --surface-container: var(--color-bg-3);
+  --surface-container-high: var(--color-bg-4);
+  --card: var(--color-bg-card);
+  --fg: var(--color-text-1);
+  --fg2: var(--color-text-2);
+  --muted: var(--color-text-3);
+  --muted-fg: var(--color-text-4);
+  --primary: var(--color-primary);
+  --primary-hover: var(--color-primary-hover);
+  --primary-glow: rgba(13, 122, 143, 0.12);
+  --primary-glow-soft: rgba(13, 122, 143, 0.06);
+  --primary-on: var(--color-white);
+  --danger: var(--color-danger);
+  --success: var(--color-success);
+  --rule: var(--color-border);
+  --rule-subtle: var(--color-border-light);
+
+  /* Typography */
+  --font-display: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --font-heading: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SFMono-Regular", "Consolas", "Liberation Mono", monospace;
+  --fs-display: 24px;  --fs-h1: 20px;  --fs-h2: 18px;  --fs-h3: 16px;
+  --fs-h4: 14px;  --fs-body: 12px;  --fs-lead: 13px;  --fs-sm: 12px;
+  --fs-caption: 10px;  --fs-eyebrow: 10px;
+
+  /* Spacing (4px base) */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;  --sp-4: 16px;
+  --sp-5: 20px;  --sp-6: 24px;  --sp-8: 32px;  --sp-10: 40px;
+  --sp-12: 48px;  --sp-16: 64px;
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Sizing */
+  --btn-h-sm: 28px;  --btn-h-md: 32px;  --btn-h-lg: 40px;
+  --input-h: 30px;
+
+  /* Shadows */
+  --shadow-1: 0px 1px 2px 0px rgba(12,13,14,0.05);
+  --shadow-2: 0px 2px 6px 0px rgba(12,13,14,0.08);
+  --shadow-3: 0px 5px 15px 0px rgba(12,13,14,0.08), 0px 2px 4px 0px rgba(12,13,14,0.04);
+  --shadow-4: 0px 15px 35px -2px rgba(12,13,14,0.1), 0px 5px 15px 0px rgba(12,13,14,0.06);
+  --shadow-5: 0px 24px 48px -4px rgba(12,13,14,0.12), 0px 8px 20px 0px rgba(12,13,14,0.08);
+
+  /* Transition */
+  --transition: 0.15s ease;
+
+  /* Layout */
+  --panel-w: 280px;
+  --detail-w: 380px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--fs-h4);
+  font-weight: 400;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--fg);
+  height: 100vh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-text-4); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* ── Header ──────────────────────────────────────────────── */
+header {
+  height: 52px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+  box-shadow: var(--shadow-2);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--sp-4);
+  gap: var(--sp-4);
+  z-index: 100;
+  position: relative;
+  flex-shrink: 0;
+}
+/* Header neon accent — echoes the logo's vertical split beam */
+header::after {
+  content: '';
+  position: absolute;
+  left: 148px;
+  bottom: 0;
+  width: 1px;
+  height: 52px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--brand-neon-glow) 40%,
+    var(--brand-neon) 60%,
+    transparent 100%
+  );
+  opacity: 0.25;
+  pointer-events: none;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  flex-shrink: 0;
+  transition: filter 0.3s ease;
+}
+.logo:hover {
+  filter: drop-shadow(0 0 12px rgba(0, 212, 230, 0.25));
+}
+.logo img {
+  height: 36px;
+  width: auto;
+  display: block;
+}
+.logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.logo-text .brand {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--primary-6);
+}
+.logo-text .sub {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.search-box {
+  flex: 1;
+  max-width: 560px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.search-box input {
+  width: 100%;
+  height: var(--input-h);
+  padding: 0 2.5rem 0 var(--sp-3);
+  background: var(--color-bg-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.search-box:has(.search-type-select) input {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border-left: none;
+}
+.search-box input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(13, 122, 143, 0.12);
+  background: var(--color-bg-1);
+}
+.search-box input::placeholder { color: var(--muted); }
+.search-box .search-icon {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 0.95rem;
+  pointer-events: none;
+  cursor: pointer;
+  transition: color var(--transition);
+}
+.search-box input:focus + .search-icon { color: var(--color-primary); }
+
+.search-type-select {
+  height: var(--input-h);
+  padding: 0 var(--sp-2);
+  padding-right: 20px;
+  background: var(--color-bg-4);
+  border: 1px solid var(--color-border);
+  border-right: none;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  outline: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  min-width: 90px;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23737A87' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+}
+.search-type-select:hover { border-color: var(--color-text-3); }
+.search-type-select:focus { border-color: var(--color-primary); }
+.search-type-select option {
+  background: var(--color-bg-1);
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  padding: var(--sp-1);
+}
+.search-box input:focus ~ .search-icon { color: var(--color-primary); }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  white-space: nowrap;
+}
+
+/* ── Buttons ──────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  padding: 0 var(--sp-4);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: var(--fs-h4);
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition), box-shadow var(--transition);
+  white-space: nowrap;
+  height: var(--btn-h-md);
+}
+.btn-primary {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+.btn-primary:hover {
+  background: var(--primary-hover);
+  box-shadow: 0px 0px 0px 1px #4585FF, 0px 2px 1px 0px rgba(0,0,0,0.15);
+}
+.btn-primary:active { background: var(--color-primary-click); }
+.btn-ghost {
+  background: var(--color-bg-1);
+  border: 1px solid var(--color-border);
+  color: var(--fg2);
+}
+.btn-ghost:hover {
+  border-color: var(--color-primary);
+  color: var(--fg);
+  background: var(--color-primary-bg);
+}
+.btn-sm {
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-sm);
+  height: var(--btn-h-sm);
+}
+.btn[disabled] { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+
+/* ── Main Layout: Three Panels ────────────────────────────── */
+.app-layout {
+  display: flex;
+  height: calc(100vh - 52px);
+  overflow: hidden;
+}
+
+/* ── Left Panel: Collection Tree ──────────────────────────── */
+.left-panel {
+  width: var(--panel-w);
+  min-width: 200px;
+  background: var(--surface-dim);
+  border-right: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: width var(--transition);
+  flex-shrink: 0;
+}
+.left-panel.collapsed { width: 0; min-width: 0; border-right: none; }
+.left-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-3) var(--sp-3);
+  border-bottom: 1px solid var(--rule);
+  flex-shrink: 0;
+}
+.left-panel-header h3 {
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  color: var(--fg);
+}
+.left-panel-header .collapse-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-sm);
+  transition: background var(--transition), color var(--transition);
+}
+.left-panel-header .collapse-btn:hover { color: var(--fg); background: var(--color-bg-5); }
+
+.tree-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--sp-1) 0;
+}
+.tree-loading {
+  padding: var(--sp-5);
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+/* Tree items */
+.tree-journal {
+  border-bottom: 1px solid var(--rule-subtle);
+}
+.tree-journal-header {
+  display: flex;
+  align-items: center;
+  padding: var(--sp-2) var(--sp-3);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition);
+  gap: var(--sp-1);
+}
+.tree-journal-header:hover { background: var(--color-bg-5); }
+.tree-journal-header.active {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+.tree-journal-header.active .tree-count { color: rgba(255,255,255,0.7); }
+.tree-journal-header .tree-arrow {
+  font-size: 0.5rem;
+  width: 12px;
+  text-align: center;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+  flex-shrink: 0;
+}
+.tree-journal-header.active .tree-arrow { color: rgba(255,255,255,0.7); }
+.tree-journal-header .tree-arrow.open { transform: rotate(90deg); }
+.tree-journal-header .tree-icon {
+  font-size: 0.7rem;
+  flex-shrink: 0;
+}
+.tree-journal-header .tree-name {
+  flex: 1;
+  font-size: var(--fs-h4);
+  font-weight: 500;
+  word-break: break-word;
+  line-height: 1.35;
+}
+.tree-journal-header .tree-count {
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.tree-years {
+  overflow: hidden;
+  transition: max-height 0.25s ease;
+}
+.tree-years.collapsed { max-height: 0 !important; }
+.tree-year {
+  display: flex;
+  align-items: center;
+  padding: var(--sp-1) var(--sp-3) var(--sp-1) 2.2rem;
+  cursor: pointer;
+  user-select: none;
+  font-size: var(--fs-h4);
+  color: var(--fg2);
+  transition: background var(--transition);
+  gap: var(--sp-1);
+}
+.tree-year:hover { background: var(--color-bg-5); color: var(--fg); }
+.tree-year.active {
+  background: var(--color-primary-bg);
+  color: var(--color-primary);
+  font-weight: 600;
+  border-left: 3px solid var(--color-primary);
+  padding-left: calc(2.2rem - 3px);
+}
+.tree-year .year-count {
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  margin-left: auto;
+}
+
+/* ── Center Panel: Paper List ─────────────────────────────── */
+.center-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+.center-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-2) var(--sp-4);
+  border-bottom: 1px solid var(--rule);
+  flex-shrink: 0;
+  background: var(--surface);
+}
+.center-header h2 {
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.center-header .header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.center-header .count-badge {
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  background: var(--color-bg-4);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-full);
+  font-weight: 500;
+}
+.paper-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--sp-2);
+}
+.paper-item {
+  display: flex;
+  align-items: flex-start;
+  padding: var(--sp-3) var(--sp-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition);
+  gap: var(--sp-3);
+  border: 1px solid transparent;
+  margin-bottom: 2px;
+  background: var(--surface);
+}
+.paper-item:hover {
+  background: var(--color-bg-hover);
+  border-color: var(--rule);
+}
+.paper-item.active {
+  background: var(--color-primary-bg);
+  border-color: var(--color-primary);
+}
+.paper-item .paper-index {
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  min-width: 24px;
+  text-align: right;
+  padding-top: 0.15rem;
+  font-family: var(--font-mono);
+}
+.paper-item .paper-info {
+  flex: 1;
+  min-width: 0;
+}
+.paper-item .paper-title {
+  font-size: var(--fs-h4);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--fg);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.paper-item .paper-meta {
+  display: flex;
+  gap: var(--sp-3);
+  margin-top: var(--sp-1);
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+.paper-item .paper-meta .journal-name {
+  color: var(--fg2);
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.paper-item .paper-meta .year-tag {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* ── Pagination ────────────────────────────────────────────── */
+.pagination-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border-top: 1px solid var(--rule);
+  flex-shrink: 0;
+  background: var(--surface);
+}
+.pagination-bar button {
+  padding: var(--sp-1) var(--sp-3);
+  background: var(--color-bg-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: all var(--transition);
+  height: var(--btn-h-sm);
+}
+.pagination-bar button:hover:not(:disabled) {
+  background: var(--color-primary-bg);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.pagination-bar button:disabled { opacity: 0.4; cursor: not-allowed; }
+.pagination-bar .page-info {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.pagination-bar select {
+  padding: var(--sp-1) var(--sp-2);
+  background: var(--color-bg-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  height: var(--btn-h-sm);
+}
+
+/* ── Right Panel: Paper Detail ────────────────────────────── */
+.right-panel {
+  width: var(--detail-w);
+  min-width: 280px;
+  background: var(--surface);
+  border-left: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: width var(--transition);
+  flex-shrink: 0;
+}
+.right-panel.collapsed { width: 0; min-width: 0; border-left: none; }
+.detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--rule);
+  flex-shrink: 0;
+}
+.detail-header h3 {
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  color: var(--fg);
+}
+.detail-header .close-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 1rem;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-sm);
+  transition: background var(--transition), color var(--transition);
+}
+.detail-header .close-btn:hover { color: var(--fg); background: var(--color-bg-5); }
+.detail-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--sp-4);
+}
+.detail-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--muted);
+  text-align: center;
+  padding: var(--sp-6);
+}
+.detail-empty .empty-icon { font-size: 2.5rem; margin-bottom: var(--sp-3); opacity: 0.15; }
+.detail-empty p { font-size: var(--fs-h4); }
+
+.detail-section { margin-bottom: var(--sp-5); }
+.detail-section h4 {
+  font-size: var(--fs-caption);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-primary);
+  margin-bottom: var(--sp-2);
+  padding-bottom: var(--sp-1);
+  border-bottom: 1px solid var(--rule);
+  font-weight: 600;
+}
+.detail-title {
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: 1.5;
+  margin-bottom: var(--sp-4);
+  color: var(--fg);
+}
+.detail-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-h4);
+  margin-bottom: var(--sp-4);
+}
+.detail-meta dt { color: var(--muted); font-size: var(--fs-caption); }
+.detail-meta dd { color: var(--fg); }
+.detail-authors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+.detail-authors span {
+  background: var(--color-bg-4);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-full);
+  font-size: var(--fs-caption);
+  color: var(--fg2);
+  border: 1px solid var(--rule-subtle);
+}
+.detail-abstract {
+  font-size: var(--fs-h4);
+  line-height: 1.7;
+  color: var(--fg2);
+}
+.detail-actions {
+  display: flex;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+  flex-wrap: wrap;
+}
+.detail-actions .btn { font-size: var(--fs-sm); }
+
+/* ── States ───────────────────────────────────────────────── */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-12) var(--sp-4);
+  gap: var(--sp-3);
+  color: var(--muted);
+  font-size: var(--fs-h4);
+}
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 2.5px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--muted);
+  text-align: center;
+  padding: var(--sp-6);
+}
+.empty-state .empty-icon { font-size: 3rem; margin-bottom: var(--sp-3); opacity: 0.12; }
+.empty-state h3 {
+  font-size: var(--fs-h3);
+  color: var(--fg);
+  margin-bottom: var(--sp-1);
+  font-weight: 600;
+}
+.empty-state p { font-size: var(--fs-h4); }
+
+/* ── Toast ─────────────────────────────────────────────────── */
+.toast {
+  position: fixed;
+  bottom: var(--sp-5);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface);
+  border: 1px solid var(--color-primary);
+  color: var(--fg);
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: var(--fs-h4);
+  z-index: 300;
+  animation: toastIn 0.2s ease, toastOut 0.2s ease 2.5s forwards;
+  box-shadow: var(--shadow-3);
+}
+@keyframes toastIn { from { transform: translateX(-50%) translateY(15px); opacity: 0; } }
+@keyframes toastOut { to { transform: translateX(-50%) translateY(15px); opacity: 0; } }
+
+/* ── Responsive ────────────────────────────────────────────── */
+@media (max-width: 1000px) {
+  .right-panel { display: none; }
+  .right-panel.mobile-open {
+    display: flex;
+    position: fixed;
+    top: 52px;
+    right: 0;
+    bottom: 0;
+    z-index: 150;
+    width: 100%;
+    max-width: 400px;
+  }
+  .left-panel { width: 240px; }
+}
+@media (max-width: 700px) {
+  .left-panel { width: 0; min-width: 0; }
+  .left-panel.mobile-open {
+    width: 260px;
+    min-width: 260px;
+    position: fixed;
+    top: 52px;
+    left: 0;
+    bottom: 0;
+    z-index: 150;
+  }
+}
+
+/* ── Update Modal ─────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-4);
+  width: 700px;
+  max-width: 90vw;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--rule);
+}
+.modal-header h3 {
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  color: var(--fg);
+}
+.modal-header .close-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 1rem;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-sm);
+  transition: background var(--transition), color var(--transition);
+}
+.modal-header .close-btn:hover { color: var(--fg); background: var(--color-bg-5); }
+.modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--sp-4);
+}
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-3) var(--sp-4);
+  border-top: 1px solid var(--rule);
+  gap: var(--sp-2);
+}
+.update-log-entry {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--sp-3);
+  overflow: hidden;
+}
+.update-log-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-3) var(--sp-3);
+  background: var(--color-bg-4);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition);
+}
+.update-log-header:hover { background: var(--color-bg-5); }
+.update-log-header .log-time {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--fg);
+}
+.update-log-header .log-badge {
+  font-size: var(--fs-caption);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-full);
+  font-weight: 600;
+}
+.log-badge.completed { background: var(--color-success-bg); color: var(--color-success); }
+.log-badge.failed { background: var(--color-danger-bg); color: var(--color-danger); }
+.log-badge.running { background: var(--color-primary-bg); color: var(--color-primary); }
+.log-badge.skipped { background: var(--color-bg-4); color: var(--muted); }
+.update-log-body {
+  padding: var(--sp-3) var(--sp-3);
+  display: none;
+  border-top: 1px solid var(--rule);
+}
+.update-log-body.open { display: block; }
+.update-log-body .log-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-1);
+  font-size: var(--fs-sm);
+  margin-bottom: var(--sp-2);
+}
+.update-log-body .log-summary dt { color: var(--muted); }
+.update-log-body .log-summary dd { color: var(--fg); }
+.update-log-body .log-lines {
+  background: var(--color-bg-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--rule);
+  padding: var(--sp-2) var(--sp-3);
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+  color: var(--fg2);
+  max-height: 200px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.update-status-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--fg2);
+}
+.update-status-bar .running-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+.update-empty {
+  text-align: center;
+  padding: var(--sp-6);
+  color: var(--muted);
+  font-size: var(--fs-h4);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" onclick="location.reload()">
+    <img src="logo.png" alt="LIGHTMAN">
+    <div class="logo-text">
+      <span class="brand">LIGHTMAN</span>
+      <span class="sub">文献检索</span>
+    </div>
+  </div>
+  <div class="search-box">
+    <select class="search-type-select" id="searchType" title="搜索类型">
+      <option value="auto">智能</option>
+      <option value="all">全部字段</option>
+      <option value="title">篇名</option>
+      <option value="author">作者</option>
+      <option value="doi">DOI</option>
+      <option value="journal">期刊</option>
+      <option value="abstract">摘要</option>
+    </select>
+    <input type="text" id="searchInput" placeholder="搜索论文..." autocomplete="off">
+    <span class="search-icon" onclick="doSearch()" style="cursor:pointer">&#8981;</span>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-ghost" onclick="openUpdateModal()" title="期刊更新">更新</button>
+    <button class="btn btn-ghost" onclick="togglePanel('left')" title="切换侧栏">期刊</button>
+    <button class="btn btn-primary" onclick="doSearch()">搜索</button>
+  </div>
+</header>
+
+<div class="app-layout">
+
+  <!-- LEFT PANEL: Collection Tree -->
+  <aside class="left-panel" id="leftPanel">
+    <div class="left-panel-header">
+      <h3>期刊目录</h3>
+      <button class="collapse-btn" onclick="togglePanel('left')" title="折叠">&#9664;</button>
+    </div>
+    <div class="tree-container" id="treeContainer">
+      <div class="tree-loading"><div class="spinner"></div><div style="margin-top:0.5rem">加载中...</div></div>
+    </div>
+  </aside>
+
+  <!-- CENTER PANEL: Paper List -->
+  <main class="center-panel" id="centerPanel">
+    <div class="center-header" id="centerHeader">
+      <h2 id="centerTitle">全部论文</h2>
+      <div class="header-actions">
+        <span class="count-badge" id="centerCount">906,290</span>
+        <select id="sortSelect" onchange="reloadPapers()" style="font-family:var(--font-body);font-size:var(--fs-sm);padding:var(--sp-1) var(--sp-2);background:var(--color-bg-1);border:1px solid var(--color-border);border-radius:var(--radius-sm);color:var(--fg);cursor:pointer;height:var(--btn-h-sm);">
+          <option value="relevance">相关度</option>
+          <option value="volume">按卷/期</option>
+          <option value="year">按年份</option>
+          <option value="title">按标题</option>
+        </select>
+      </div>
+    </div>
+    <div class="paper-list" id="paperList">
+      <div class="empty-state">
+        <div class="empty-icon">&#128218;</div>
+        <h3>从左侧选择期刊</h3>
+        <p>或使用顶部搜索框搜索文献</p>
+      </div>
+    </div>
+    <div class="pagination-bar" id="paginationBar" style="display:none">
+      <button id="btnPrev" onclick="prevPage()">&#8592; 上一页</button>
+      <span class="page-info" id="pageInfo">第 1 页</span>
+      <button id="btnNext" onclick="nextPage()">下一页 &#8594;</button>
+      <select id="limitSelect" onchange="reloadPapers()">
+        <option value="50">50条/页</option>
+        <option value="100">100条/页</option>
+        <option value="200">200条/页</option>
+      </select>
+    </div>
+  </main>
+
+  <!-- RIGHT PANEL: Paper Detail -->
+  <aside class="right-panel collapsed" id="rightPanel">
+    <div class="detail-header">
+      <h3>论文详情</h3>
+      <button class="close-btn" onclick="closeDetail()">&#10005;</button>
+    </div>
+    <div class="detail-content" id="detailContent">
+      <div class="detail-empty">
+        <div class="empty-icon">&#128070;</div>
+        <p>点击左侧论文查看详情</p>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- Update Modal -->
+<div class="modal-overlay" id="updateModal" style="display:none" onclick="if(event.target===this) closeUpdateModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>期刊更新</h3>
+      <button class="close-btn" onclick="closeUpdateModal()">&#10005;</button>
+    </div>
+    <div class="modal-body" id="updateModalBody">
+      <div class="loading-state"><div class="spinner"></div><div>加载更新日志...</div></div>
+    </div>
+    <div class="modal-footer">
+      <div class="update-status-bar" id="updateStatusBar"></div>
+      <button class="btn btn-primary btn-sm" id="btnTriggerUpdate" onclick="triggerUpdate()">
+        手动启动更新
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Global State ────────────────────────────────────────────
+let currentCollection = null;
+let currentPage = 0;
+let selectedPaper = null;
+
+// ── Init ────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  loadTree();
+  loadStats();
+  document.getElementById('searchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doSearch();
+  });
+});
+
+async function loadStats() {
+  try {
+    const data = await api('/api/stats');
+    document.getElementById('centerCount').textContent = data.total_papers.toLocaleString();
+    document.getElementById('searchInput').placeholder = `搜索 ${data.total_papers.toLocaleString()} 篇论文... (支持 AND, OR, NOT, *)`;
+  } catch(e) {}
+}
+
+// ── Panel Toggle ────────────────────────────────────────────
+function togglePanel(panel) {
+  if (panel === 'left') {
+    const el = document.getElementById('leftPanel');
+    el.classList.toggle('collapsed');
+  }
+}
+
+function openDetail() {
+  document.getElementById('rightPanel').classList.remove('collapsed');
+}
+function closeDetail() {
+  document.getElementById('rightPanel').classList.add('collapsed');
+}
+
+// ── API ─────────────────────────────────────────────────────
+async function api(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+// ── Tree ────────────────────────────────────────────────────
+async function loadTree() {
+  try {
+    const data = await api('/api/tree');
+    const container = document.getElementById('treeContainer');
+    let html = '';
+    data.tree.forEach(j => {
+      const yHtml = j.years.map(y => `
+        <div class="tree-year" data-cid="${y.id}" data-journal="${escAttr(j.name)}" onclick="selectCollection(${y.id},'${escAttr(y.name)}','year','${escAttr(j.name)}')">
+          <span>&#128196;</span>
+          <span>${escHtml(y.name)}</span>
+          <span class="year-count">${y.count.toLocaleString()}</span>
+        </div>
+      `).join('');
+
+      html += `
+        <div class="tree-journal">
+          <div class="tree-journal-header" onclick="toggleJournal(this)" data-cid="${j.id}">
+            <span class="tree-arrow">&#9654;</span>
+            <span class="tree-icon">&#128216;</span>
+            <span class="tree-name">${escHtml(j.name)}</span>
+            <span class="tree-count">${j.count.toLocaleString()}</span>
+          </div>
+          <div class="tree-years collapsed" data-count="${j.years.length}" style="max-height:0">${yHtml}</div>
+        </div>`;
+    });
+    container.innerHTML = html;
+  } catch(e) {
+    document.getElementById('treeContainer').innerHTML = `<div class="loading-state">&#9888; 加载失败: ${e.message}</div>`;
+  }
+}
+
+function toggleJournal(header) {
+  const years = header.nextElementSibling;
+  const arrow = header.querySelector('.tree-arrow');
+  const isCollapsed = years.classList.contains('collapsed');
+  if (isCollapsed) {
+    const count = parseInt(years.dataset.count) || 0;
+    years.style.maxHeight = (count * 32 + 8) + 'px';
+    years.classList.remove('collapsed');
+    arrow.classList.add('open');
+  } else {
+    years.style.maxHeight = '0';
+    years.classList.add('collapsed');
+    arrow.classList.remove('open');
+  }
+}
+
+function selectCollection(cid, name, type, journalName) {
+  document.querySelectorAll('.tree-journal-header.active, .tree-year.active').forEach(el => el.classList.remove('active'));
+  const el = document.querySelector(`[data-cid="${cid}"]`);
+  if (el) el.classList.add('active');
+
+  currentCollection = { id: cid, name, type, journalName };
+  currentPage = 0;
+  loadPapers();
+}
+
+// ── Paper List ──────────────────────────────────────────────
+async function loadPapers() {
+  const list = document.getElementById('paperList');
+  const bar = document.getElementById('paginationBar');
+  const titleEl = document.getElementById('centerTitle');
+  const countEl = document.getElementById('centerCount');
+  const limit = parseInt(document.getElementById('limitSelect').value);
+  const sort = document.getElementById('sortSelect').value;
+  const offset = currentPage * limit;
+
+  list.innerHTML = '<div class="loading-state"><div class="spinner"></div><div>加载中...</div></div>';
+  bar.style.display = 'none';
+
+  try {
+    let data;
+    if (currentCollection) {
+      // collection API 不支持 relevance 排序，回退到 volume（卷/期倒序）
+      const colSort = sort === 'relevance' ? 'volume' : sort;
+      data = await api(`/api/collection/${currentCollection.id}/papers?limit=${limit}&offset=${offset}&sort=${colSort}`);
+      titleEl.textContent = currentCollection.type === 'year'
+        ? `${currentCollection.journalName} \u00B7 ${currentCollection.name}`
+        : currentCollection.name;
+    } else {
+      data = await api(`/api/search?q=*&limit=${limit}&offset=${offset}&sort=${sort}`);
+      titleEl.textContent = '全部论文';
+    }
+    countEl.textContent = data.total.toLocaleString();
+
+    if (data.results.length === 0) {
+      list.innerHTML = '<div class="empty-state"><div class="empty-icon">&#128628;</div><h3>无数据</h3></div>';
+      bar.style.display = 'none';
+      return;
+    }
+
+    list.innerHTML = data.results.map((p, i) => `
+      <div class="paper-item ${selectedPaper === p.id ? 'active' : ''}" onclick="showDetail(${p.id})" data-pid="${p.id}">
+        <span class="paper-index">${offset + i + 1}</span>
+        <div class="paper-info">
+          <div class="paper-title">${escHtml(p.title)}</div>
+          <div class="paper-meta">
+            <span class="journal-name">${escHtml(p.publication_title || '')}</span>
+            <span class="year-tag">${p.year}</span>
+            ${p.volume ? `<span>Vol.${p.volume}</span>` : ''}
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    const totalPages = Math.ceil(data.total / limit);
+    bar.style.display = 'flex';
+    document.getElementById('pageInfo').textContent = `第 ${currentPage + 1} / ${totalPages} 页`;
+    document.getElementById('btnPrev').disabled = currentPage === 0;
+    document.getElementById('btnNext').disabled = currentPage >= totalPages - 1;
+  } catch(e) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">&#9888;</div><h3>加载失败</h3><p>${e.message}</p></div>`;
+    bar.style.display = 'none';
+  }
+}
+
+function reloadPapers() {
+  currentPage = 0;
+  loadPapers();
+}
+
+function prevPage() {
+  if (currentPage > 0) { currentPage--; loadPapers(); }
+}
+function nextPage() {
+  currentPage++; loadPapers();
+}
+
+// ── Search ──────────────────────────────────────────────────
+async function doSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) { showToast('请输入搜索关键词'); return; }
+
+  currentCollection = null;
+  currentPage = 0;
+  document.querySelectorAll('.tree-journal-header.active, .tree-year.active').forEach(el => el.classList.remove('active'));
+
+  const list = document.getElementById('paperList');
+  const bar = document.getElementById('paginationBar');
+  const titleEl = document.getElementById('centerTitle');
+  const countEl = document.getElementById('centerCount');
+  const limit = parseInt(document.getElementById('limitSelect').value);
+  const sort = document.getElementById('sortSelect').value;
+  const searchType = document.getElementById('searchType').value;
+
+  const typeLabels = { auto: '智能', all: '全部', title: '篇名', author: '作者', doi: 'DOI', journal: '期刊', abstract: '摘要' };
+
+  list.innerHTML = '<div class="loading-state"><div class="spinner"></div><div>搜索中...</div></div>';
+  bar.style.display = 'none';
+  titleEl.textContent = `[${typeLabels[searchType] || searchType}] 搜索: "${q}"`;
+
+  try {
+    const data = await api(`/api/search?q=${encodeURIComponent(q)}&limit=${limit}&offset=0&sort=${sort}&search_type=${searchType}`);
+    countEl.textContent = data.total.toLocaleString();
+
+    if (data.results.length === 0) {
+      list.innerHTML = '<div class="empty-state"><div class="empty-icon">&#128269;</div><h3>无结果</h3><p>尝试修改关键词</p></div>';
+      return;
+    }
+
+    list.innerHTML = data.results.map((p, i) => `
+      <div class="paper-item" onclick="showDetail(${p.id})" data-pid="${p.id}">
+        <span class="paper-index">${i + 1}</span>
+        <div class="paper-info">
+          <div class="paper-title">${escHtml(p.title)}</div>
+          <div class="paper-meta">
+            <span class="journal-name">${escHtml(p.publication_title || '')}</span>
+            <span class="year-tag">${p.year}</span>
+            ${p.volume ? `<span>Vol.${p.volume}</span>` : ''}
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    const totalPages = Math.ceil(data.total / limit);
+    bar.style.display = 'flex';
+    document.getElementById('pageInfo').textContent = `第 1 / ${totalPages} 页`;
+    document.getElementById('btnPrev').disabled = true;
+    document.getElementById('btnNext').disabled = totalPages <= 1;
+  } catch(e) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">&#9888;</div><h3>搜索失败</h3><p>${e.message}</p></div>`;
+    bar.style.display = 'none';
+  }
+}
+
+// ── Detail Panel ────────────────────────────────────────────
+async function showDetail(paperId) {
+  selectedPaper = paperId;
+  openDetail();
+
+  document.querySelectorAll('.paper-item.active').forEach(el => el.classList.remove('active'));
+  const item = document.querySelector(`[data-pid="${paperId}"]`);
+  if (item) item.classList.add('active');
+
+  const panel = document.getElementById('detailContent');
+  panel.innerHTML = '<div class="loading-state"><div class="spinner"></div><div>加载中...</div></div>';
+
+  try {
+    const paper = await api(`/api/paper/${paperId}`);
+    panel.innerHTML = `
+      <div class="detail-title">${escHtml(paper.title)}</div>
+      <dl class="detail-meta">
+        <dt>期刊</dt><dd>${escHtml(paper.publication_title || '')}</dd>
+        <dt>年份</dt><dd>${paper.year}</dd>
+        <dt>卷/期</dt><dd>Vol.${paper.volume || '?'} Issue ${paper.issue || '?'}</dd>
+        <dt>页码</dt><dd>${paper.pages || '\u2014'}</dd>
+        <dt>DOI</dt><dd style="font-size:var(--fs-caption);word-break:break-all">${paper.doi || 'N/A'}</dd>
+        <dt>ISSN</dt><dd>${paper.issn || 'N/A'}</dd>
+      </dl>
+      ${paper.authors && paper.authors.length > 0 ? `
+      <div class="detail-section">
+        <h4>作者 (${paper.authors.length})</h4>
+        <div class="detail-authors">${paper.authors.map(a => `<span>${escHtml(a.first_name)} ${escHtml(a.last_name)}</span>`).join('')}</div>
+      </div>` : ''}
+      ${paper.abstract ? `
+      <div class="detail-section">
+        <h4>摘要</h4>
+        <div class="detail-abstract">${escHtml(paper.abstract)}</div>
+      </div>` : ''}
+      <div class="detail-actions">
+        ${paper.doi ? `<a class="btn btn-ghost btn-sm" href="https://doi.org/${paper.doi}" target="_blank" rel="noopener">DOI 原文</a>` : ''}
+        <button class="btn btn-ghost btn-sm" onclick="copyDOI('${escAttr(paper.doi || '')}')">复制 DOI</button>
+      </div>
+    `;
+  } catch(e) {
+    panel.innerHTML = `<div class="empty-state"><div class="empty-icon">&#9888;</div><p>${e.message}</p></div>`;
+  }
+}
+
+function copyDOI(doi) {
+  if (!doi) return;
+  navigator.clipboard.writeText(doi).then(() => showToast('DOI 已复制')).catch(() => showToast('复制失败'));
+}
+
+// ── Helpers ─────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function escAttr(s) {
+  if (!s) return '';
+  return s.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+// ── Update Modal ────────────────────────────────────────────
+let updatePollTimer = null;
+const STATUS_LABELS = {
+  'completed': '已完成',
+  'failed': '失败',
+  'running': '运行中',
+  'skipped': '已跳过',
+  'triggered': '已触发',
+};
+
+async function openUpdateModal() {
+  document.getElementById('updateModal').style.display = 'flex';
+  await loadUpdateLogs();
+  await checkUpdateStatus();
+  updatePollTimer = setInterval(async () => {
+    await checkUpdateStatus();
+    await loadUpdateLogs();
+  }, 5000);
+}
+
+function closeUpdateModal() {
+  document.getElementById('updateModal').style.display = 'none';
+  if (updatePollTimer) { clearInterval(updatePollTimer); updatePollTimer = null; }
+}
+
+async function checkUpdateStatus() {
+  try {
+    const data = await api('/api/update/status');
+    const bar = document.getElementById('updateStatusBar');
+    const btn = document.getElementById('btnTriggerUpdate');
+    if (data.is_running) {
+      bar.innerHTML = '<span class="running-dot"></span> 更新正在运行中...';
+      btn.disabled = true;
+      btn.textContent = '更新中...';
+    } else {
+      bar.innerHTML = '暂无正在运行的更新';
+      btn.disabled = false;
+      btn.textContent = '手动启动更新';
+    }
+  } catch(e) {}
+}
+
+async function loadUpdateLogs() {
+  const body = document.getElementById('updateModalBody');
+  try {
+    const data = await api('/api/update/logs?limit=20');
+    if (data.logs.length === 0) {
+      body.innerHTML = '<div class="update-empty">暂无更新记录<br><span style="font-size:var(--fs-caption);margin-top:var(--sp-1);display:block">点击下方按钮启动首次更新</span></div>';
+      return;
+    }
+
+    let html = '';
+    data.logs.forEach(log => {
+      const ts = log.timestamp || '';
+      const status = log.status || 'unknown';
+      const badgeClass = status === 'completed' ? 'completed' : status === 'failed' ? 'failed' : status === 'running' ? 'running' : 'skipped';
+      const badgeText = STATUS_LABELS[status] || status;
+      const duration = log.duration_seconds ? `${log.duration_seconds}s` : '\u2014';
+
+      const logLines = (log.log || []).join('\n');
+
+      html += `
+        <div class="update-log-entry">
+          <div class="update-log-header" onclick="toggleLogEntry(this)">
+            <span class="log-time">${escHtml(ts)}</span>
+            <span class="log-badge ${badgeClass}">${badgeText}</span>
+          </div>
+          <div class="update-log-body">
+            <dl class="log-summary">
+              <dt>耗时</dt><dd>${duration}</dd>
+              <dt>检查期刊数</dt><dd>${log.journals_checked || '\u2014'}</dd>
+              <dt>有更新的期刊</dt><dd>${log.journals_updated || '\u2014'}</dd>
+              <dt>新增论文</dt><dd style="color:var(--color-success);font-weight:600">${log.total_new_papers || 0}</dd>
+              <dt>补全摘要</dt><dd style="color:var(--color-primary);font-weight:600">${log.abstracts_filled || 0}</dd>
+              <dt>跳过</dt><dd>${log.total_skipped || 0}</dd>
+              ${log.errors && log.errors.length > 0 ? `<dt>错误</dt><dd style="color:var(--color-danger)">${log.errors.length} 项</dd>` : ''}
+            </dl>
+            ${logLines ? `<div class="log-lines">${escHtml(logLines)}</div>` : ''}
+          </div>
+        </div>`;
+    });
+    body.innerHTML = html;
+  } catch(e) {
+    body.innerHTML = `<div class="update-empty">&#9888; 加载失败: ${e.message}</div>`;
+  }
+}
+
+function toggleLogEntry(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+async function triggerUpdate() {
+  try {
+    const resp = await fetch('/api/update/trigger', { method: 'POST' });
+    const data = await resp.json();
+    if (data.status === 'triggered') {
+      showToast('更新已启动，稍后刷新查看结果');
+      await checkUpdateStatus();
+      setTimeout(() => loadUpdateLogs(), 2000);
+    } else if (data.status === 'skipped') {
+      showToast('已有更新正在运行中');
+    }
+  } catch(e) {
+    showToast('启动更新失败: ' + e.message);
+  }
+}
+</script>
+
+</body>
+</html>
